@@ -5,7 +5,10 @@ from django.contrib.auth.models import User #тут я импортирую вс
 class Author(models.Model):
     user = models.OneToOneField(User, on_delete = models.CASCADE) # делаю связь 1 к 1 с user и пишу что делать при удалении
     rating = models.IntegerField(default = 0) # это переменная для хранения рейтинга, и чтобы он по умолчанию был 0
-
+    
+    def __str__(self): #добавляю для красоты отображения, знаю что необязательно
+        return f"Автор: {self.user.username}"
+        
     def update_rating(self):
         posts_rating = sum(post.rating for post in self.post_set.all()) * 3 # суммарный рейтинг каждой статьи автора умножается на 3
         comments_rating = sum(comment.rating for comment in Comment.objects.filter(user = self.user)) # суммарный рейтинг всех комментариев автора
@@ -42,6 +45,10 @@ class Post(models.Model):
     text = models.TextField() # текст поста
     rating = models.IntegerField(default = 0) # рейтинг статьи, по умолчанию 0
 
+    def __str__(self): #добавляю для красоты отображения, знаю что необязательно
+        post_type_display = "Статья" if self.post_type == 'ART' else "Новость"
+        return f"{post_type_display}: {self.title[:65]}"
+            
     def like(self): # если ставится лайк то рейтинг увеличивается на 1
         self.rating += 1
         self.save()
@@ -60,6 +67,8 @@ class PostCategory(models.Model):
     post = models.ForeignKey(Post, on_delete = models.CASCADE) # связь многие ко многим с Post
     category = models.ForeignKey(Category, on_delete = models.CASCADE) # связь многие ко многим с category
 
+    def __str__(self): #добавляю для красоты отображения, знаю что необязательно
+        return f"Связь: Пост '{self.post.title[:30]}' → Категория '{self.category.name}'"
 
 class Comment(models.Model):
     post = models.ForeignKey(Post, on_delete = models.CASCADE) # где оставлен комментарий, к какому посту
@@ -68,10 +77,14 @@ class Comment(models.Model):
     when_created = models.DateTimeField(auto_now_add = True) # дата и время когда оставили комментарий
     rating = models.IntegerField(default = 0) # рейтинг комментария, также по умолчанию 0
 
+    def __str__(self): #добавляю для красоты отображения, знаю что необязательно
+        return f"Комментарий от {self.user.username}: {self.text[:50]} (рейтинг: {self.rating})"
+            
     def like(self): # если ставится лайк то рейтинг увеличивается на 1
         self.rating += 1
         self.save()
 
     def dislike(self): # если ставится дизлайк то соответственно рейтинг уменьшается на 1
         self.rating -= 1
+
         self.save()
