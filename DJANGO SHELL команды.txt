@@ -1,0 +1,127 @@
+ФАЙЛ С SHELL КОМАНДАМИ DJANGO 
+
+1. Создать двух пользователей (с помощью метода User.objects.create_user('username')).
+
+from django.contrib.auth.models import User
+from news_web.models import Author, Category, Post, PostCategory, Comment
+user1 = User.objects.create_user('nastya')
+user2 = User.objects.create_user('ana')
+
+2. Создать два объекта модели Author, связанные с пользователями.
+
+author1 = Author.objects.create(user=user1)
+author2 = Author.objects.create(user=user2)
+
+3. Добавить 4 категории в модель Category.
+
+cat_sport = Category.objects.create(name='Вязание')
+cat_embroidery = Category.objects.create(name='Вышивка')
+cat_beadwork = Category.objects.create(name='Бисероплетение')
+cat_artist = Category.objects.create(name='Рисование')
+
+4. Добавить 2 статьи и 1 новость.
+
+post1 = Post.objects.create(
+    author=author1,
+    post_type='ART',
+    title='Как научиться вязать',
+    text='От проекта зависит, какой пряжей и какими спицами вязать. Для первого изделия лучше взять что-то простое, без сложных узоров — например, шарф платочной вязкой или резинкой, об этих приемах расскажу ниже. Другие варианты для старта — плед или гетры. На плед нужно больше времени и сил, зато так вы потренируетесь вязать лицевые и изнаночные петли. Гетры можно сделать полотном, как шарф, а затем сшить края в цилиндр...'
+)
+
+post2 = Post.objects.create(
+    author=author2,
+    post_type='ART',
+    title='Что легче в работе - бисер или нить?',
+    text='Вышивка бисером является наиболее тонким и требующим повышенного внимания видом вышивки. Это интересная, кропотливая и требующая фантазии объемная работа, по окончании которой получается роскошное и эксклюзивное произведение, созданное своими руками, что наиболее ценно как для вас, так и для того, кому это будет преподнесено в дар.'
+)
+
+news1 = Post.objects.create(
+    author=author1,
+    post_type='NEW',
+    title='8 декабря — Международный день художника: история и традиции',
+    text='Ежегодно 8 декабря мир отмечает Международный день художника. Праздник посвящен всем, кто связан с изобразительным искусством: живописцам, графикам, иллюстраторам, скульпторам и дизайнерам. Его цель — отметить важнейшую роль художественного творчества в формировании культурного кода человечества, а также поддержать и популяризировать искусство во всех его проявлениях. В 2025 году дата выпадает на понедельник. Специально к торжеству «Известия» собрали интересные факты о живописи и художниках.'
+)
+
+5. Присвоить им категории (как минимум в одной статье/новости должно быть не меньше 2 категорий).
+
+post1.categories.add(cat_sport)
+post2.categories.add(cat_embroidery, cat_beadwork)
+news1.categories.add(cat_artist)
+
+6. Создать как минимум 4 комментария к разным объектам модели Post (в каждом объекте должен быть как минимум один комментарий).
+
+comment1 = Comment.objects.create(
+    post=post1,
+    user=user2,
+    text='Покажу соседке, уверена ей понравится. как и мне'
+)
+comment2 = Comment.objects.create(
+    post=post2,
+    user=user2,
+    text='Отличная статья получилась'
+)
+comment3 = Comment.objects.create(
+    post=post2,
+    user=user1,
+    text='Всегда было интересно об этом почитать, спасибо'
+)
+comment4 = Comment.objects.create(
+    post=news1,
+    user=user1,
+    text='Было познавательно'
+)
+
+7. Применяя функции like() и dislike() к статьям/новостям и комментариям, скорректировать рейтинги этих объектов.
+
+post1.like()
+post1.like()
+post1.dislike()
+post1.dislike()
+post1.dislike()
+
+post2.like()
+post2.like()
+post2.like()
+
+news1.dislike()
+news1.dislike()
+news1.like()
+news1.like()
+news1.like()
+
+comment2.like()
+comment2.like()
+comment1.like()
+comment4.dislike()
+comment3.like()
+comment3.like()
+comment4.like()
+
+8. Обновить рейтинги пользователей.
+
+author1.update_rating()
+author2.update_rating()
+
+9. Вывести username и рейтинг лучшего пользователя (применяя сортировку и возвращая поля первого объекта).
+
+best_author = Author.objects.order_by('-rating').first()
+print(f"Лучший пользователь портала: {best_author.user.username}, рейтинг: {best_author.rating}")
+
+10. Вывести дату добавления, username автора, рейтинг, заголовок и превью лучшей статьи, основываясь на лайках/дислайках к этой статье.
+
+best_post = Post.objects.order_by('-rating').first()
+print(f"Дата создания: {best_post.when_created}")
+print(f"Автор статьи: {best_post.author.user.username}")
+print(f"Рейтинг: {best_post.rating}")
+print(f"Заголовок: {best_post.title}")
+print(f"Превью: {best_post.preview()}")
+
+11. Вывести все комментарии (дата, пользователь, рейтинг, текст) к этой статье.
+
+comments = Comment.objects.filter(post=best_post)
+for comment in comments:
+    print(f"Дата и время: {comment.when_created}")
+    print(f"Пользователь (автор): {comment.user.username}")
+    print(f"Рейтинг: {comment.rating}")
+    print(f"Текст: {comment.text}")
+    print("-" * 25) # для красоты :)
